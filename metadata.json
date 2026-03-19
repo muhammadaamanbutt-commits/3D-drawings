@@ -1,0 +1,7 @@
+{
+  "name": "Hand Tracking 3D Drawer",
+  "description": "Interactive 3D drawing application using real-time hand tracking via the device camera.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
