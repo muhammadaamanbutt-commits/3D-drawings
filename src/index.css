@@ -1,1 +1,641 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
+
+:root {
+  --color-primary: #00ff88;
+  --color-danger: #ff3366;
+  --color-accent: #3399ff;
+  --color-surface: rgba(15, 15, 20, 0.85);
+  --color-surface-light: rgba(30, 30, 40, 0.9);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-glow: rgba(0, 255, 136, 0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-full: 9999px;
+  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0a0a0f;
+  color: #fff;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ============================
+   Loading Screen
+   ============================ */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #111118 0%, #0a0a0f 100%);
+  gap: 32px;
+  animation: fadeIn 0.5s ease;
+}
+
+.loading-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 60px var(--color-glow), 0 0 120px rgba(0, 255, 136, 0.08);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.loading-text {
+  text-align: center;
+}
+
+.loading-text h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #fff, #888);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.loading-text p {
+  font-size: 0.875rem;
+  color: #666;
+  font-weight: 400;
+}
+
+.loading-bar-track {
+  width: 200px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.loading-bar-fill {
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  border-radius: var(--radius-full);
+  animation: loading-slide 1.5s ease-in-out infinite;
+}
+
+@keyframes loading-slide {
+  0% { transform: translateX(-100%); width: 40%; }
+  50% { width: 60%; }
+  100% { transform: translateX(350%); width: 40%; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 40px var(--color-glow), 0 0 80px rgba(0, 255, 136, 0.05); }
+  50% { box-shadow: 0 0 80px var(--color-glow), 0 0 160px rgba(0, 255, 136, 0.12); }
+}
+
+/* ============================
+   Camera Denied Overlay
+   ============================ */
+.camera-denied {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(20px);
+}
+
+.camera-denied-card {
+  text-align: center;
+  padding: 40px;
+  background: var(--color-surface-light);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-elevated);
+  max-width: 420px;
+  margin: 16px;
+}
+
+.camera-denied-card h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-danger);
+  margin-bottom: 12px;
+}
+
+.camera-denied-card p {
+  font-size: 0.875rem;
+  color: #888;
+  line-height: 1.6;
+}
+
+/* ============================
+   Header / Title Bar
+   ============================ */
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-title-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px var(--color-glow);
+  flex-shrink: 0;
+}
+
+.header-title h1 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.header-title .subtitle {
+  font-size: 0.75rem;
+  color: #666;
+  font-weight: 400;
+}
+
+.header-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ============================
+   Glass Button (shared)
+   ============================ */
+.glass-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  backdrop-filter: blur(16px);
+  color: #ccc;
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+.glass-btn:hover {
+  background: var(--color-surface-light);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.glass-btn:active {
+  transform: translateY(0);
+}
+
+.glass-btn.danger:hover {
+  border-color: rgba(255, 51, 102, 0.3);
+  color: var(--color-danger);
+  box-shadow: 0 4px 16px rgba(255, 51, 102, 0.1);
+}
+
+.glass-btn.icon-only {
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+}
+
+.glass-btn.active {
+  background: rgba(0, 255, 136, 0.12);
+  border-color: rgba(0, 255, 136, 0.25);
+  color: var(--color-primary);
+}
+
+/* ============================
+   Toolbar (Bottom)
+   ============================ */
+.toolbar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-elevated);
+  animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.toolbar::-webkit-scrollbar { display: none; }
+
+.toolbar-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+
+@keyframes slideUp {
+  from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* ============================
+   Color Picker
+   ============================ */
+.color-picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.color-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.color-swatch:hover {
+  transform: scale(1.15);
+}
+
+.color-swatch.active {
+  border-color: #fff;
+  box-shadow: 0 0 12px currentColor;
+  transform: scale(1.1);
+}
+
+/* ============================
+   Brush Size Selector
+   ============================ */
+.brush-sizes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.brush-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.brush-dot:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.brush-dot.active {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-border);
+}
+
+.brush-dot-inner {
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ============================
+   Mode Badge
+   ============================ */
+.mode-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all var(--transition-smooth);
+}
+
+.mode-badge.drawing {
+  border-color: rgba(0, 255, 136, 0.25);
+  color: var(--color-primary);
+}
+
+.mode-badge.erasing {
+  border-color: rgba(255, 51, 102, 0.25);
+  color: var(--color-danger);
+}
+
+.mode-badge.idle {
+  color: #666;
+}
+
+.mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+.mode-dot.drawing { background: var(--color-primary); }
+.mode-dot.erasing { background: var(--color-danger); }
+.mode-dot.idle { background: #444; animation: none; }
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ============================
+   Touch Canvas Overlay
+   ============================ */
+.touch-canvas-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.touch-canvas-overlay.erasing {
+  cursor: none;
+}
+
+/* ============================
+   Instructions Tooltip
+   ============================ */
+.instructions-tooltip {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--color-surface);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  font-size: 0.8rem;
+  color: #888;
+  white-space: nowrap;
+  animation: fadeInUp 0.5s ease 0.5s both;
+}
+
+.instructions-tooltip kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #aaa;
+  font-family: inherit;
+}
+
+.instructions-tooltip .sep {
+  width: 1px;
+  height: 16px;
+  background: var(--color-border);
+}
+
+@keyframes fadeInUp {
+  from { transform: translateX(-50%) translateY(10px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ============================
+   Eraser Cursor
+   ============================ */
+.eraser-cursor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 20;
+  border-radius: 50%;
+  border: 2px solid var(--color-danger);
+  background: rgba(255, 51, 102, 0.08);
+  transform: translate(-50%, -50%);
+  transition: width 0.1s, height 0.1s;
+}
+
+/* ============================
+   Responsive
+   ============================ */
+@media (max-width: 768px) {
+  .header {
+    padding: 12px 14px;
+  }
+  
+  .header-title h1 {
+    font-size: 0.875rem;
+  }
+  
+  .header-title .subtitle {
+    display: none;
+  }
+  
+  .toolbar {
+    bottom: 14px;
+    padding: 6px 8px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+  
+  .glass-btn {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+  
+  .glass-btn.icon-only {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+  }
+  
+  .color-swatch {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .brush-dot {
+    width: 24px;
+    height: 24px;
+  }
+  
+  .instructions-tooltip {
+    font-size: 0.7rem;
+    padding: 8px 14px;
+    gap: 10px;
+    bottom: 70px;
+  }
+  
+  .mode-badge {
+    top: 12px;
+    right: 12px;
+    padding: 6px 10px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-actions {
+    gap: 4px;
+  }
+  
+  .glass-btn .btn-text {
+    display: none;
+  }
+  
+  .glass-btn.icon-only {
+    width: 30px;
+    height: 30px;
+  }
+  
+  .color-swatch {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .toolbar {
+    padding: 5px 6px;
+    gap: 4px;
+  }
+
+  .instructions-tooltip {
+    display: none;
+  }
+}
+
+/* ============================
+   Drawing Canvas (2D fallback)
+   ============================ */
+.drawing-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ============================
+   Toggle Switch
+   ============================ */
+.mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+}
+
+.mode-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: transparent;
+  color: #666;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.mode-toggle-btn.active {
+  background: var(--color-surface-light);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.mode-toggle-btn:hover:not(.active) {
+  color: #aaa;
+}

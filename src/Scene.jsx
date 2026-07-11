@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import { useAppStore } from './store';
@@ -19,9 +19,8 @@ const HAND_CONNECTIONS = [
 
 function HandOverlay() {
   const { viewport } = useThree();
-  const linesRef = useRef<THREE.LineSegments>(null);
-  const pointsRef = useRef<THREE.InstancedMesh>(null);
-
+  const linesRef = useRef(null);
+  const pointsRef = useRef(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   useFrame(() => {
@@ -35,7 +34,7 @@ function HandOverlay() {
     if (linesRef.current) linesRef.current.visible = true;
     if (pointsRef.current) pointsRef.current.visible = true;
 
-    const positions: number[] = [];
+    const positions = [];
     let pointIndex = 0;
 
     landmarks.forEach((hand) => {
@@ -55,11 +54,14 @@ function HandOverlay() {
 
       points.forEach((p, i) => {
         dummy.position.copy(p);
-        dummy.scale.setScalar(i === 8 ? 1.5 : 1); // Index tip is larger
+        dummy.scale.setScalar(i === 8 ? 1.5 : 1);
         dummy.updateMatrix();
         if (pointsRef.current) {
           pointsRef.current.setMatrixAt(pointIndex, dummy.matrix);
-          pointsRef.current.setColorAt(pointIndex, i === 8 ? new THREE.Color('red') : new THREE.Color('cyan'));
+          pointsRef.current.setColorAt(
+            pointIndex,
+            i === 8 ? new THREE.Color('#00ff88') : new THREE.Color('#00ccff')
+          );
         }
         pointIndex++;
       });
@@ -84,10 +86,10 @@ function HandOverlay() {
     <group>
       <lineSegments ref={linesRef}>
         <bufferGeometry />
-        <lineBasicMaterial color="white" transparent opacity={0.8} linewidth={2} />
+        <lineBasicMaterial color="white" transparent opacity={0.6} linewidth={2} />
       </lineSegments>
       <instancedMesh ref={pointsRef} args={[undefined, undefined, 42]}>
-        <sphereGeometry args={[0.05, 16, 16]} />
+        <sphereGeometry args={[0.04, 12, 12]} />
         <meshBasicMaterial />
       </instancedMesh>
     </group>
@@ -97,8 +99,9 @@ function HandOverlay() {
 function Strokes() {
   const strokes = useAppStore((state) => state.strokes);
   const { viewport } = useThree();
+  const brushSize = useAppStore((state) => state.brushSize);
 
-  const mapTo3D = (landmark: any) => {
+  const mapTo3D = (landmark) => {
     const x = (0.5 - landmark.x) * viewport.width;
     const y = -(landmark.y - 0.5) * viewport.height;
     const z = -landmark.z * 100;
@@ -112,7 +115,7 @@ function Strokes() {
           key={stroke.id}
           points={stroke.points.map(mapTo3D)}
           color={stroke.color}
-          lineWidth={5}
+          lineWidth={stroke.lineWidth || brushSize}
           transparent
           opacity={0.9}
         />
@@ -123,7 +126,7 @@ function Strokes() {
 
 function EraserIndicator() {
   const { viewport } = useThree();
-  const meshRef = useRef<THREE.Mesh>(null);
+  const meshRef = useRef(null);
 
   useFrame(() => {
     const { currentMode, landmarks } = useAppStore.getState();
@@ -135,7 +138,7 @@ function EraserIndicator() {
     if (meshRef.current) {
       meshRef.current.visible = true;
       const hand = landmarks[0];
-      const fistCenter = hand[5]; // Index MCP
+      const fistCenter = hand[5];
       const x = (0.5 - fistCenter.x) * viewport.width;
       const y = -(fistCenter.y - 0.5) * viewport.height;
       const z = -fistCenter.z * 100;
@@ -145,16 +148,33 @@ function EraserIndicator() {
 
   return (
     <mesh ref={meshRef} visible={false}>
-      <sphereGeometry args={[viewport.width * 0.1, 32, 32]} />
-      <meshBasicMaterial color="red" transparent opacity={0.3} />
+      <sphereGeometry args={[viewport.width * 0.12, 32, 32]} />
+      <meshBasicMaterial color="#ff3366" transparent opacity={0.2} />
     </mesh>
   );
 }
 
 export function Scene() {
+  const inputMode = useAppStore((state) => state.inputMode);
+
+  // Only render 3D scene in hand-tracking mode
+  if (inputMode !== 'hand') return null;
+
   return (
-    <div className="absolute inset-0 z-10 pointer-events-none">
-      <Canvas orthographic camera={{ position: [0, 0, 100], zoom: 100 }}>
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 10,
+        pointerEvents: 'none',
+      }}
+    >
+      <Canvas
+        orthographic
+        camera={{ position: [0, 0, 100], zoom: 100 }}
+        gl={{ antialias: true, alpha: true }}
+        dpr={[1, 2]}
+      >
         <ambientLight intensity={0.5} />
         <directionalLight position={[10, 10, 5]} intensity={1} />
         <HandOverlay />
